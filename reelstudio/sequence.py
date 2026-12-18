@@ -26,7 +26,7 @@ def next_day() -> int:
         raise RuntimeError(f"Day {pending.get('day')} is reserved for publication. Recover or unlock that run before generating another reel.")
     return int(state["next_day"])
 
-def reserve_publication(draft_id: str, day: int, video_url: str) -> None:
+def reserve_publication(draft_id: str, day: int, video_url: str, cloudinary_public_id: str = '') -> None:
     state=load_state()
     if state.get("pending"):
         raise RuntimeError(f"An unfinished Day {state['pending'].get('day')} publication already exists.")
@@ -34,7 +34,7 @@ def reserve_publication(draft_id: str, day: int, video_url: str) -> None:
     if current != int(day):
         raise ValueError(f"Sequence conflict: expected Day {current}, got Day {day}.")
     state["pending"]={"draft_id":draft_id,"day":int(day),"video_url":video_url,
-                      "reserved_at":datetime.now(timezone.utc).isoformat()}
+                      "reserved_at":datetime.now(timezone.utc).isoformat(),"cloudinary_public_id":cloudinary_public_id}
     save_state(state)
 
 def clear_pending_after_verified_failure(draft_id: str, confirmed_not_published: bool=False) -> None:
