@@ -58,6 +58,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-core
 
+      - name: Validate required automation secrets
+        run: |
+          : "${GEMINI_API_KEY:?Add GEMINI_API_KEY in repository Actions secrets}"
+          if [ "$AUTO_PUBLISH" = "true" ]; then
+            : "${INSTAGRAM_ACCESS_TOKEN:?Add INSTAGRAM_ACCESS_TOKEN (or IG_ACCESS_TOKEN) in repository Actions secrets}"
+            : "${INSTAGRAM_USER_ID:?Add INSTAGRAM_USER_ID (or IG_USER_ID) in repository Actions secrets}"
+            : "${CLOUDINARY_CLOUD_NAME:?Add CLOUDINARY_CLOUD_NAME in repository Actions secrets}"
+            : "${CLOUDINARY_API_KEY:?Add CLOUDINARY_API_KEY in repository Actions secrets}"
+            : "${CLOUDINARY_API_SECRET:?Add CLOUDINARY_API_SECRET in repository Actions secrets}"
+          fi
+
       - name: Install project dependencies
         run: |
           python -m pip install --upgrade pip
