@@ -1,6 +1,6 @@
 from __future__ import annotations
 from pathlib import Path
-import shutil
+import shutil, time
 from .config import TMP_DIR, DRAFT_DIR
 
 def _safe_child(root: Path, target: Path) -> bool:
@@ -9,26 +9,34 @@ def _safe_child(root: Path, target: Path) -> bool:
     return target != root and root in target.parents
 
 def cleanup_after_success(draft_id: str) -> list[str]:
-    """Delete only generated temporary output for a confirmed published draft."""
+    """Remove generated draft/temp files only after a verified publication."""
     removed = []
-    TMP_DIR.mkdir(parents=True, exist_ok=True)
-    draft_render = DRAFT_DIR / draft_id
-    for target in (draft_render,):
-        if _safe_child(DRAFT_DIR, target) and target.exists() and target.is_dir() and not target.is_symlink():
+    for root in (DRAFT_DIR, TMP_DIR):
+        root.mkdir(parents=True, exist_ok=True)
+        target = root / draft_id
+        if _safe_child(root, target) and target.exists() and target.is_dir() and not target.is_symlink():
             shutil.rmtree(target)
             removed.append(str(target))
-    # Shared temp folder is not cleared wholesale: another render may be active.
     return removed
 
 def cleanup_stale_tmp(max_age_hours: int = 24) -> list[str]:
-    import time
+    """Remove old files/directories under the dedicated generated-temp root only."""
     TMP_DIR.mkdir(parents=True, exist_ok=True)
-    cutoff = time.time() - max_age_hours * 3600
+    cutoff = time.time() - max(1, int(max_age_hours)) * 3600
     removed = []
-    for p in TMP_DIR.iterdir():
-        if p.is_symlink() or not p.is_file():
+    for target in TMP_DIR.iterdir():
+        if target.is_symlink() or not _safe_child(TMP_DIR, target):
             continue
-        if p.stat().st_mtime < cutoff and _safe_child(TMP_DIR, p):
-            p.unlink()
-            removed.append(str(p))
+        try:
+            if target.stat().st_mtime >= cutoff:
+                continue
+            if target.is_dir():
+                shutil.rmtree(target)
+            elif target.is_file():
+                target.unlink()
+            else:
+                continue
+            removed.append(str(target))
+        except FileNotFoundError:
+            continue
     return removed
