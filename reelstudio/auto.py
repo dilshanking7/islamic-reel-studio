@@ -72,6 +72,9 @@ def prepare(publish: bool=False) -> dict:
     script_path.parent.mkdir(parents=True,exist_ok=True)
     path,script=generate(topic,str(script_path))
     _validate_generated(script)
+    for scene in script["scenes"]:
+        spoken_words=len(str(scene.get("narration","")).split())
+        scene["duration"]=max(float(scene.get("duration",6)),min(10.0,spoken_words/2.2+1.0))
     script["caption"]=(str(script.get("caption","")).strip()+"\n\n#IslamicReminder #IslamicReelStudio #IslamicReelStudioDay"+str(day)).strip()
     path.write_text(json.dumps(script,ensure_ascii=False,indent=2),encoding="utf-8")
     if __import__("os").getenv("GEMINI_IMAGE_MODEL","").strip():
