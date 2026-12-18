@@ -29,3 +29,5 @@ node_modules/
 Thumbs.db
 .pytest_cache/
 .coverage
+assets/generated/*
+!assets/generated/.gitkeep
