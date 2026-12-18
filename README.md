@@ -43,7 +43,7 @@ Set `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`, and `PUBLIC_VIDEO_BASE_URL` i
 ```bash
 python -m reelstudio publish <draft-id> --video-url https://your-host.example/reel.mp4 --approve
 ```
-The approval flag is mandatory. Test with a non-production account first. Meta permissions, account eligibility, API version, publishing limits and review requirements apply. The app never auto-posts on a schedule by default.
+The approval flag is mandatory. A per-day SQLite lock prevents two drafts from publishing the same sequence day. If a network error leaves a draft locked, first verify in Instagram that it was not published; only then run `python -m reelstudio unlock-draft <draft-id> --confirm-not-published`. Test with a non-production account first. Meta permissions, account eligibility, API version, publishing limits and review requirements apply. The app never auto-posts on a schedule by default.
 
 ## Persistent state and cleanup
 SQLite state lives at `data/studio.sqlite3`. Back it up. Set `STUDIO_DATA_DIR` to a persistent volume when deployed. Do not use ephemeral serverless filesystem for the sequence database. GitHub Actions runner storage is ephemeral; it is not the source of truth for the counter.
