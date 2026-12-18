@@ -68,8 +68,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(s,dict) or not str(s.get("narration","")).strip(): raise ValueError(f"Scene {i} needs narration.")
                 s.setdefault("title",f"Scene {i}"); s.setdefault("visual","Abstract cinematic visual"); s.setdefault("duration",5)
             draft={"id":f"day-{day}-{uuid.uuid4().hex[:8]}","day":day,"topic":str(body.get("topic","Untitled"))[:160],"scenes":scenes,"caption":""}
+            script_dir=DATA_DIR/"scripts"
+            script_dir.mkdir(parents=True,exist_ok=True)
+            script_path=script_dir/(draft["id"]+".json")
+            script_path.write_text(json.dumps(draft,ensure_ascii=False,indent=2),encoding="utf-8")
             output=render(draft)
-            script_path=DRAFT_DIR/draft["id"]/"script.json"
             with connect() as c:
                 c.execute("INSERT INTO drafts(id,day,topic,script_path,render_path,status) VALUES(?,?,?,?,?,'ready')",
                           (draft["id"],day,draft["topic"],str(script_path),str(output)))
