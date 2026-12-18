@@ -1,5 +1,5 @@
 from __future__ import annotations
-import hmac, json, os
+import json, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 from .config import DATA_DIR, ROOT, DRAFT_DIR
@@ -26,10 +26,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length",str(len(raw))); self.send_header("X-Content-Type-Options","nosniff")
         self.end_headers(); self.wfile.write(raw)
     def _auth(self):
-        expected=os.getenv("STUDIO_DASHBOARD_TOKEN","").strip()
-        if not expected: return self.client_address[0] in ("127.0.0.1","::1")
-        supplied=self.headers.get("Authorization","").removeprefix("Bearer ").strip()
-        return hmac.compare_digest(expected,supplied)
+        # This build is intentionally loopback-only; no remote dashboard access.
+        return self.client_address[0] in ("127.0.0.1","::1")
     def do_GET(self):
         if not self._auth(): return self._send(401,'{"error":"unauthorized"}')
         parsed=urlparse(self.path)
