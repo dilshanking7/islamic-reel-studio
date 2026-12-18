@@ -39,7 +39,7 @@ See `examples/day44.json`. Each scene has narration, title, visual description, 
 The built-in renderer creates local animated scenes from gradients, typography and supplied images. An optional Gemini image-generation step can create a distinct illustrated background for each scene; these still images are then animated with Ken Burns movement and crossfades. This is not text-to-video generation. The configured image model may consume paid quota or be rate-limited. A language model does not itself render video.
 
 ## Instagram publishing
-Set `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`, and `PUBLIC_VIDEO_BASE_URL` in `.env`. The rendered MP4 must be hosted at a publicly accessible HTTPS URL that Meta can fetch. Then use:
+Set `INSTAGRAM_ACCESS_TOKEN` and `INSTAGRAM_USER_ID` in `.env`. Host the rendered MP4 yourself at a public HTTPS URL before publishing. The rendered MP4 must be hosted at a publicly accessible HTTPS URL that Meta can fetch. Then use:
 ```bash
 python -m reelstudio publish <draft-id> --video-url https://your-host.example/reel.mp4 --approve
 ```
