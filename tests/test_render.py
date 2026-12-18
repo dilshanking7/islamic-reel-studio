@@ -7,7 +7,7 @@ class RenderTests(unittest.TestCase):
     def test_two_scene_crossfade_produces_mp4(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
-            with patch("reelstudio.render.WIDTH",270), patch("reelstudio.render.HEIGHT",480), patch("reelstudio.render.FPS",10), patch("reelstudio.render.CRF",30), patch("reelstudio.render.TMP_DIR",root/"tmp"), patch("reelstudio.render.DRAFT_DIR",root/"drafts"):
+            with patch("reelstudio.render.WIDTH",540), patch("reelstudio.render.HEIGHT",960), patch("reelstudio.render.FPS",10), patch("reelstudio.render.CRF",30), patch("reelstudio.render.TMP_DIR",root/"tmp"), patch("reelstudio.render.DRAFT_DIR",root/"drafts"):
                 from reelstudio.render import render, _probe
                 script={"id":"test-crossfade","day":44,"scenes":[
                     {"title":"First scene","visual":"Quiet dawn over a city","narration":"A calm beginning.","duration":3},
