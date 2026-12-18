@@ -17,13 +17,15 @@ def _register(script, path, output):
 def main():
     ap=argparse.ArgumentParser(prog="reelstudio")
     sub=ap.add_subparsers(dest="cmd",required=True)
-    sub.add_parser("init")
-    sub.add_parser("next-day")
+    sub.add_parser("init"); sub.add_parser("next-day")
     r=sub.add_parser("render"); r.add_argument("script")
     p=sub.add_parser("publish"); p.add_argument("draft_id"); p.add_argument("--video-url",required=True); p.add_argument("--approve",action="store_true")
     h=sub.add_parser("history"); h.add_argument("--limit",type=int,default=100)
     sub.add_parser("cleanup")
     sv=sub.add_parser("serve"); sv.add_argument("--host",default="127.0.0.1"); sv.add_argument("--port",type=int,default=8765)
+    an=sub.add_parser("analytics"); an.add_argument("--limit",type=int,default=30)
+    co=sub.add_parser("comments"); co.add_argument("media_id"); co.add_argument("--limit",type=int,default=30)
+    rp=sub.add_parser("reply-comment"); rp.add_argument("comment_id"); rp.add_argument("message"); rp.add_argument("--approve",action="store_true")
     args=ap.parse_args(); init_db()
     if args.cmd=="init":
         print("Initialized. Next sequence: Day",next_day()); return 0
@@ -36,6 +38,15 @@ def main():
         print(json.dumps(publication_history(max(1,min(args.limit,500))),ensure_ascii=False,indent=2)); return 0
     if args.cmd=="cleanup":
         print("\\n".join(cleanup_stale_tmp()) or "No stale temp files."); return 0
+    if args.cmd=="analytics":
+        from .analytics import collect
+        print(json.dumps(collect(args.limit),ensure_ascii=False,indent=2)); return 0
+    if args.cmd=="comments":
+        from .engagement import recent_comments
+        print(json.dumps(recent_comments(args.media_id,args.limit),ensure_ascii=False,indent=2)); return 0
+    if args.cmd=="reply-comment":
+        from .engagement import reply_to_comment
+        print(json.dumps(reply_to_comment(args.comment_id,args.message,args.approve),ensure_ascii=False,indent=2)); return 0
     if args.cmd=="render":
         script=load_script(args.script); output=render(script); _register(script,args.script,output)
         print(json.dumps({"id":script["id"],"day":script["day"],"video":str(output)},ensure_ascii=False)); return 0
