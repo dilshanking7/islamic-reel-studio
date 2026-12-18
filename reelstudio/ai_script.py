@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, os, re, requests
+import json, os, re, requests, uuid
 from pathlib import Path
 from .sequence import next_day
 
@@ -33,7 +33,7 @@ Each scene duration 4 to 8 seconds. Use full-screen visual variety and meaningfu
         s["duration"]=max(4,min(8,float(s.get("duration",6))))
         s.setdefault("visual","Abstract geometric light and architecture")
     data["day"]=next_day()
-    data["id"]=f"day-{data['day']}-ai"
+    data["id"]=f"day-{data['day']}-ai-{uuid.uuid4().hex[:6]}"
     data["language"]="Hindi/Hinglish"
     data.setdefault("caption",data.get("title",""))
     data.setdefault("source_note","AI-generated draft. Verify every religious claim with reliable sources and a qualified scholar before publishing.")
