@@ -46,5 +46,6 @@ def init_db():
     with connect() as c:
         c.executescript(SCHEMA)
         c.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('next_day',?)", (str(current_day),))
+        c.execute("UPDATE settings SET value=? WHERE key='next_day' AND CAST(value AS INTEGER) < ?",(str(current_day),current_day))
         c.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('start_day',?)", (str(START_DAY),))
         c.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('schema_version','1')")
