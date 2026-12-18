@@ -2,7 +2,7 @@ from __future__ import annotations
 import hmac, json, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
-from .config import DATA_DIR
+from .config import DATA_DIR, ROOT, DRAFT_DIR
 from .db import init_db, connect
 from .sequence import next_day, publication_history
 from .config import ROOT
@@ -31,25 +31,28 @@ class Handler(BaseHTTPRequestHandler):
         supplied=self.headers.get("Authorization","").removeprefix("Bearer ").strip()
         return hmac.compare_digest(expected,supplied)
     def do_GET(self):
-        if not self._auth(): return self._send(401,json.dumps({"error":"unauthorized"}))
-        path=urlparse(self.path).path
-        if path=="/": return self._send(200,PAGE,"text/html")
-        if path=="/api/state":
+        if not self._auth(): return self._send(401,'{"error":"unauthorized"}')
+        parsed=urlparse(self.path)
+        if parsed.path=="/":
+            return self._send(200,PAGE,"text/html")
+        if parsed.path=="/api/state":
             pubs=publication_history(100)
             return self._send(200,json.dumps({"next_day":next_day(),"publications":pubs}))
-        if path=="/api/state":
-            pubs=publication_history(100)
-            return self._send(200,json.dumps({"next_day":next_day(),"publications":pubs}))
-        if path=="/api/video":
+        if parsed.path=="/api/video":
             from urllib.parse import parse_qs
             from .script import safe_id
             from pathlib import Path
-            draft=safe_id(parse_qs(urlparse(self.path).query).get("id",[""])[0])
+            try: draft=safe_id(parse_qs(parsed.query).get("id",[""])[0])
+            except ValueError: return self._send(400,'{"error":"bad id"}')
             with connect() as c: row=c.execute("SELECT render_path FROM drafts WHERE id=?",(draft,)).fetchone()
-            if not row: return self._send(404,"{\\\"error\\\":\\\"not found\\\"}")
+            if not row: return self._send(404,'{"error":"not found"}')
             video=Path(row["render_path"]).resolve()
-            if not video.is_file() or DRAFT_DIR.resolve() not in video.parents: return self._send(404,"{\\\"error\\\":\\\"not found\\\"}")
-            raw=video.read_bytes(); self.send_response(200); self.send_header("Content-Type","video/mp4"); self.send_header("Content-Length",str(len(raw))); self.send_header("X-Content-Type-Options","nosniff"); self.end_headers(); self.wfile.write(raw); return
+            if not video.is_file() or DRAFT_DIR.resolve() not in video.parents:
+                return self._send(404,'{"error":"not found"}')
+            raw=video.read_bytes()
+            self.send_response(200); self.send_header("Content-Type","video/mp4")
+            self.send_header("Content-Length",str(len(raw))); self.send_header("X-Content-Type-Options","nosniff")
+            self.end_headers(); self.wfile.write(raw); return
         return self._send(404,'{"error":"not found"}')
     def do_POST(self):
         if not self._auth(): return self._send(401,'{"error":"unauthorized"}')
