@@ -54,10 +54,12 @@ In the repository, open **Settings → Secrets and variables → Actions** and a
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `PEXELS_API_KEY` (optional) | Pexels API key for licensed stock visuals |
 
-Optional repository variables:
+Optional image source:
+- Add `PEXELS_API_KEY` as a repository secret for portrait stock visuals (free Pexels API subject to its limits). It is used when AI image generation is not configured.
+- Add `GEMINI_IMAGE_MODEL` as a repository variable to generate a separate AI illustration for each scene; this may consume paid quota. If neither image source is configured or available, the renderer falls back to animated cinematic backgrounds.
 - `GEMINI_MODEL` — defaults to `gemini-2.5-flash`.
-- `GEMINI_IMAGE_MODEL` — an image-capable Gemini model enabled for your API project. If blank, the reel uses the built-in cinematic motion backgrounds; if set, a separate AI illustration is generated for each scene and may consume paid quota.
 
 The Instagram account must be eligible for Instagram Graph API publishing (professional account, correct linked Page where required, and `instagram_content_publish` permission). The access token must remain valid. Meta may change API requirements and publishing limits.
 
