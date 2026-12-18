@@ -38,12 +38,47 @@ See `examples/day44.json`. Each scene has narration, title, visual description, 
 ## Visual generation and rendering
 The built-in renderer creates local animated scenes from gradients, typography and supplied images. An optional Gemini image-generation step can create a distinct illustrated background for each scene; these still images are then animated with Ken Burns movement and crossfades. This is not text-to-video generation. The configured image model may consume paid quota or be rate-limited. A language model does not itself render video.
 
-## Instagram publishing
-Set `INSTAGRAM_ACCESS_TOKEN` and `INSTAGRAM_USER_ID` in `.env`. Host the rendered MP4 yourself at a public HTTPS URL before publishing. The rendered MP4 must be hosted at a publicly accessible HTTPS URL that Meta can fetch. Then use:
+## Automatic daily Instagram publishing
+
+The `.github/workflows/daily-reel.yml` workflow is scheduled for **7:00 PM India time every day**. It generates a new Hindi reminder script, creates a Hindi voiceover, renders a vertical reel, uploads the MP4 to Cloudinary, and publishes it through the Instagram Graph API. A manual workflow run makes a preview by default; publishing manually requires explicitly enabling the `publish` input.
+
+### One-time GitHub setup
+
+In the repository, open **Settings → Secrets and variables → Actions** and add these repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `GEMINI_API_KEY` | Your Google Gemini API key |
+| `INSTAGRAM_ACCESS_TOKEN` | A valid Meta/Instagram access token |
+| `INSTAGRAM_USER_ID` | The numeric Instagram professional-account ID |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+
+Optional repository variables:
+- `GEMINI_MODEL` — defaults to `gemini-2.5-flash`.
+- `GEMINI_IMAGE_MODEL` — an image-capable Gemini model enabled for your API project. If blank, the reel uses the built-in cinematic motion backgrounds; if set, a separate AI illustration is generated for each scene and may consume paid quota.
+
+The Instagram account must be eligible for Instagram Graph API publishing (professional account, correct linked Page where required, and `instagram_content_publish` permission). The access token must remain valid. Meta may change API requirements and publishing limits.
+
+### How the daily run works
+1. Generate a new topic/script for the next sequence day, starting at Day 44.
+2. Create a Hindi voiceover and render a 1080×1920 MP4 with animated scenes and transitions.
+3. Upload the video to Cloudinary so Meta can fetch it over HTTPS.
+4. Commit a small sequence reservation **before** contacting Instagram. This prevents a retry from accidentally publishing the same day twice.
+5. Publish and verify the returned Instagram media ID.
+6. Advance the sequence only after verification, then delete the local render and the temporary Cloudinary video.
+
+The public `state/sequence.json` stores only the next day and publication recovery metadata; it does not contain access tokens. Do not add credentials or personal account exports to the repository.
+
+### Recovery safety
+If a run is interrupted after reserving a day, the next run checks the latest Instagram media for its unique day marker before doing anything else. If it cannot confirm whether the reel was published, it stops rather than risking a duplicate. Check Instagram manually first; only if it definitely was not published, run:
 ```bash
-python -m reelstudio publish <draft-id> --video-url https://your-host.example/reel.mp4 --approve
+python -m reelstudio auto-unlock <draft-id> --confirm-not-published
 ```
-The approval flag is mandatory. A per-day SQLite lock prevents two drafts from publishing the same sequence day. If a network error leaves a draft locked, first verify in Instagram that it was not published; only then run `python -m reelstudio unlock-draft <draft-id> --confirm-not-published`. Test with a non-production account first. Meta permissions, account eligibility, API version, publishing limits and review requirements apply. The app never auto-posts on a schedule by default.
+Do not unlock a reservation if the reel is already visible on Instagram.
+
+For a manual preview without publishing, open **Actions → Daily AI Reel → Run workflow**, leave `publish` unchecked, and download the `islamic-reel-preview` artifact.
 
 ## Persistent state and cleanup
 SQLite state lives at `data/studio.sqlite3`. Back it up. Set `STUDIO_DATA_DIR` to a persistent volume when deployed. Do not use ephemeral serverless filesystem for the sequence database. GitHub Actions runner storage is ephemeral; it is not the source of truth for the counter.
@@ -52,7 +87,7 @@ Cleanup is deliberately conservative. It runs only after the publisher confirms 
 
 ## Privacy and security
 - Never commit `.env`, tokens, private account exports, chat history, analytics exports, generated videos, or personal media.
-- This public repository contains no credentials and no production automation workflows.
+- This public repository contains no credentials. The scheduled workflow uses only repository Actions secrets and does not print them.
 - The dashboard binds to localhost by default. Do not expose it publicly without HTTPS, authentication, and a persistent database.
 - Review generated religious content for accuracy. Do not depict Prophets, Companions, or sacred figures; use symbolic architecture, calligraphy, landscapes, books, and abstract visuals.
 - Use only media you own or have permission to use.
