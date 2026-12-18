@@ -39,3 +39,36 @@ STRICT: no text, no letters, no subtitles, no logos, no watermark. Do not depict
         made.append(str(image_path))
     Path(script_path).write_text(json.dumps(script,ensure_ascii=False,indent=2),encoding="utf-8")
     return script,made
+
+def fetch_pexels_visuals(script_path: str):
+    """Fetch portrait stock backgrounds from Pexels; only use clearly non-human alt descriptions."""
+    key=os.getenv("PEXELS_API_KEY","").strip()
+    if not key: raise RuntimeError("PEXELS_API_KEY is missing.")
+    script=load_script(script_path)
+    out_dir=DRAFT_DIR/script["id"]; out_dir.mkdir(parents=True,exist_ok=True)
+    blocked=re.compile(r"\\b(person|people|man|woman|child|children|face|portrait|crowd|boy|girl|human)\\b",re.I)
+    headers={"Authorization":key}
+    made=[]
+    for index,scene in enumerate(script["scenes"],1):
+        if scene.get("image") and Path(scene["image"]).is_file():
+            made.append(scene["image"]); continue
+        query=str(scene.get("visual","")).strip() or "cinematic architecture landscape geometric pattern"
+        response=requests.get("https://api.pexels.com/v1/search",headers=headers,
+            params={"query":query,"orientation":"portrait","size":"large","per_page":15},timeout=45)
+        if not response.ok: raise RuntimeError(f"Pexels search failed HTTP {response.status_code}: {response.text[:180]}")
+        photos=response.json().get("photos",[])
+        chosen=next((p for p in photos if not blocked.search(str(p.get("alt",""))) and p.get("src",{}).get("large2x")),None)
+        if not chosen:
+            response=requests.get("https://api.pexels.com/v1/search",headers=headers,
+                params={"query":"mosque architecture geometric islamic pattern landscape nature","orientation":"portrait","size":"large","per_page":15},timeout=45)
+            response.raise_for_status()
+            chosen=next((p for p in response.json().get("photos",[]) if not blocked.search(str(p.get("alt",""))) and p.get("src",{}).get("large2x")),None)
+        if not chosen: continue
+        image_response=requests.get(chosen["src"]["large2x"],timeout=90)
+        image_response.raise_for_status()
+        ext=".jpg"
+        image_path=(out_dir/f"pexels_scene_{index:02d}{ext}").resolve()
+        image_path.write_bytes(image_response.content)
+        scene["image"]=str(image_path); made.append(str(image_path))
+    Path(script_path).write_text(json.dumps(script,ensure_ascii=False,indent=2),encoding="utf-8")
+    return script,made
