@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS events (
  id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, detail TEXT NOT NULL,
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_drafts_day ON drafts(day);\nCREATE UNIQUE INDEX IF NOT EXISTS idx_one_publishing_per_day ON drafts(day) WHERE status='publishing';
+CREATE INDEX IF NOT EXISTS idx_drafts_day ON drafts(day);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_one_publishing_per_day ON drafts(day) WHERE status='publishing';
 """
 @contextmanager
 def connect():
