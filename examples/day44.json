@@ -1,0 +1,12 @@
+{
+  "id": "day-44-sample",
+  "day": 44,
+  "topic": "Sabr aur umeed",
+  "language": "Hindi",
+  "caption": "Sabr aur umeed par ek chhota reminder. Apne amal ko behtar banane ki koshish karein. #IslamicReminder #Sabr",
+  "scenes": [
+    {"title":"Sabr ka matlab","visual":"A quiet dawn, soft light over a peaceful city skyline","narration":"Sabr ka matlab sirf intezar karna nahi, balki mushkil waqt mein bhi sahi raaste par qayam rehna hai.","duration":5},
+    {"title":"Umeed zinda rakho","visual":"Warm sunlight passing through an elegant geometric arch","narration":"Jab halaat mushkil hon, tab bhi Allah ki rehmat se umeed rakhna ek khoobsurat yaad-dihani hai.","duration":6},
+    {"title":"Chhota sa amal","visual":"A peaceful desk with a closed book, prayer beads and warm light; no people","narration":"Aaj ek chhota nek kaam ikhlas ke saath karein, aur apne din ko behtar banane ki koshish karein.","duration":6}
+  ]
+}
