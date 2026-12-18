@@ -29,7 +29,19 @@ def main():
     co=sub.add_parser("comments"); co.add_argument("media_id"); co.add_argument("--limit",type=int,default=30)
     rp=sub.add_parser("reply-comment"); rp.add_argument("comment_id"); rp.add_argument("message"); rp.add_argument("--approve",action="store_true")
     un=sub.add_parser("unlock-draft"); un.add_argument("draft_id"); un.add_argument("--confirm-not-published",action="store_true")
+    aprep=sub.add_parser("auto-prepare"); aprep.add_argument("--publish",action="store_true")
+    apub=sub.add_parser("auto-publish")
+    aun=sub.add_parser("auto-unlock"); aun.add_argument("draft_id"); aun.add_argument("--confirm-not-published",action="store_true")
     args=ap.parse_args(); init_db()
+    if args.cmd=="auto-prepare":
+        from .auto import prepare
+        print(json.dumps(prepare(args.publish),ensure_ascii=False,indent=2)); return 0
+    if args.cmd=="auto-publish":
+        from .auto import publish_pending
+        print(json.dumps(publish_pending(),ensure_ascii=False,indent=2)); return 0
+    if args.cmd=="auto-unlock":
+        from .auto import unlock_pending
+        unlock_pending(safe_id(args.draft_id),args.confirm_not_published); print("Pending publication unlocked."); return 0
     if args.cmd=="init":
         print("Initialized. Next sequence: Day",next_day()); return 0
     if args.cmd=="serve":
