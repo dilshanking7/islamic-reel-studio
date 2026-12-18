@@ -1,7 +1,7 @@
 from __future__ import annotations
-import sqlite3
+import sqlite3, json
 from contextlib import contextmanager
-from .config import DB_PATH, DATA_DIR, START_DAY
+from .config import DB_PATH, DATA_DIR, START_DAY, STATE_PATH
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -37,8 +37,14 @@ def connect():
         con.close()
 
 def init_db():
+    current_day=START_DAY
+    try:
+        state=json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        current_day=max(START_DAY,int(state.get("next_day",START_DAY)))
+    except (OSError,ValueError,TypeError,json.JSONDecodeError):
+        pass
     with connect() as c:
         c.executescript(SCHEMA)
-        c.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('next_day',?)", (str(START_DAY),))
+        c.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('next_day',?)", (str(current_day),))
         c.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('start_day',?)", (str(START_DAY),))
         c.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('schema_version','1')")
