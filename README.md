@@ -1,0 +1,69 @@
+# Islamic Reel Studio
+
+A privacy-first, cinematic 9:16 Islamic educational reel production studio.
+
+## What it does
+- Turns a structured script into a multi-scene vertical video with designed typography, motion, transitions, and optional narration/music.
+- Supports local visual assets per scene and optional AI visual-provider adapters.
+- Starts the sequence at **Day 44** and stores the counter in SQLite. A day is consumed only after a verified publish record.
+- Keeps a durable publication ledger and idempotency keys so cleaning rendered files does not reset the sequence.
+- Cleans only generated temporary/render folders after a successful publish. Source scripts, uploaded assets, and published records are never cleanup targets.
+- Optional Instagram Graph API publisher; publishing is disabled until explicitly configured and approved.
+- Local web dashboard and CLI.
+
+## Requirements
+- Python 3.11+
+- FFmpeg and FFprobe installed and available on PATH
+- Pillow, requests, python-dotenv (install with `pip install -r requirements.txt`)
+
+## Quick start
+```bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env
+python -m reelstudio init
+python -m reelstudio next-day
+python -m reelstudio render examples/day44.json
+python -m reelstudio serve
+```
+On PowerShell, use `Copy-Item .env.example .env` instead of `copy` if preferred.
+
+Dashboard: http://127.0.0.1:8765
+
+## Script format
+See `examples/day44.json`. Each scene has narration, title, visual description, optional local image path, duration and accent label. Keep religious claims sourced and have a human review scripts before publishing.
+
+## AI video providers
+The built-in renderer is deterministic and local: it creates animated visual scenes from gradients, typography, and supplied images. AI video generation is an optional adapter; it requires a provider API key and may cost money or be rate-limited. A language model does not itself render video. Never assume any provider is free. Add providers under `reelstudio/providers/`.
+
+## Instagram publishing
+Set `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`, and `PUBLIC_VIDEO_BASE_URL` in `.env`. The rendered MP4 must be hosted at a publicly accessible HTTPS URL that Meta can fetch. Then use:
+```bash
+python -m reelstudio publish <draft-id> --video-url https://your-host.example/reel.mp4 --approve
+```
+The approval flag is mandatory. Test with a non-production account first. Meta permissions, account eligibility, API version, publishing limits and review requirements apply. The app never auto-posts on a schedule by default.
+
+## Persistent state and cleanup
+SQLite state lives at `data/studio.sqlite3`. Back it up. Set `STUDIO_DATA_DIR` to a persistent volume when deployed. Do not use ephemeral serverless filesystem for the sequence database. GitHub Actions runner storage is ephemeral; it is not the source of truth for the counter.
+
+Cleanup is deliberately conservative. It runs only after the publisher confirms success, and removes files only under `renders/tmp/` and the matching generated draft render folder. It does not remove scripts, user uploads, assets, or the SQLite ledger.
+
+## Privacy and security
+- Never commit `.env`, tokens, private account exports, chat history, analytics exports, generated videos, or personal media.
+- This public repository contains no credentials and no production automation workflows.
+- The dashboard binds to localhost by default. Do not expose it publicly without HTTPS, authentication, and a persistent database.
+- Review generated religious content for accuracy. Do not depict Prophets, Companions, or sacred figures; use symbolic architecture, calligraphy, landscapes, books, and abstract visuals.
+- Use only media you own or have permission to use.
+
+## Development
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Roadmap
+- Optional provider adapters for image/video generation.
+- More transitions, motion presets, audio ducking and subtitle themes.
+- Authenticated remote dashboard and managed persistent storage.
+- Meta insights and comment moderation through explicitly enabled permissions.
