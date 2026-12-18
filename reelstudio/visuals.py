@@ -46,7 +46,7 @@ def fetch_pexels_visuals(script_path: str):
     if not key: raise RuntimeError("PEXELS_API_KEY is missing.")
     script=load_script(script_path)
     out_dir=DRAFT_DIR/script["id"]; out_dir.mkdir(parents=True,exist_ok=True)
-    blocked=re.compile(r"\\b(person|people|man|woman|child|children|face|portrait|crowd|boy|girl|human)\\b",re.I)
+    blocked=re.compile(r"\b(person|people|man|woman|child|children|face|portrait|crowd|boy|girl|human)\b",re.I)
     headers={"Authorization":key}
     made=[]
     for index,scene in enumerate(script["scenes"],1):
