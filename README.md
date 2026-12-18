@@ -49,8 +49,8 @@ In the repository, open **Settings → Secrets and variables → Actions** and a
 | Secret | Value |
 | --- | --- |
 | `GEMINI_API_KEY` | Your Google Gemini API key |
-| `INSTAGRAM_ACCESS_TOKEN` | A valid Meta/Instagram access token |
-| `INSTAGRAM_USER_ID` | The numeric Instagram professional-account ID |
+| `INSTAGRAM_ACCESS_TOKEN` (or legacy `IG_ACCESS_TOKEN`) | A valid Meta/Instagram access token |
+| `INSTAGRAM_USER_ID` (or legacy `IG_USER_ID`) | The numeric Instagram professional-account ID |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
@@ -61,7 +61,7 @@ Optional image source:
 - Add `GEMINI_IMAGE_MODEL` as a repository variable to generate a separate AI illustration for each scene; this may consume paid quota. If neither image source is configured or available, the renderer falls back to animated cinematic backgrounds.
 - `GEMINI_MODEL` — defaults to `gemini-2.5-flash`.
 
-The Instagram account must be eligible for Instagram Graph API publishing (professional account, correct linked Page where required, and `instagram_content_publish` permission). The access token must remain valid. Meta may change API requirements and publishing limits.
+The Instagram account must be eligible for Instagram Graph API publishing (professional account, correct linked Page where required, and `instagram_content_publish` permission). The access token must remain valid. Meta may change API requirements and publishing limits. In **Settings → Actions → General → Workflow permissions**, allow read/write repository contents so the workflow can persist the sequence ledger.
 
 ### How the daily run works
 1. Generate a new topic/script for the next sequence day, starting at Day 44.
