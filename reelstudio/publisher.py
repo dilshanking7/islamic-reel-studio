@@ -4,8 +4,8 @@ from .sequence import record_publication
 
 class InstagramPublisher:
     def __init__(self):
-        self.token=os.getenv("INSTAGRAM_ACCESS_TOKEN","").strip()
-        self.user_id=os.getenv("INSTAGRAM_USER_ID","").strip()
+        self.token=(os.getenv("INSTAGRAM_ACCESS_TOKEN") or os.getenv("IG_ACCESS_TOKEN") or "").strip()
+        self.user_id=(os.getenv("INSTAGRAM_USER_ID") or os.getenv("IG_USER_ID") or "").strip()
         self.version=os.getenv("META_API_VERSION","v25.0")
         if not self.token or not self.user_id:
             raise RuntimeError("Instagram credentials missing; set INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_USER_ID.")
