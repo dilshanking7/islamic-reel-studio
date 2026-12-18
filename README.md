@@ -81,3 +81,10 @@ python -m reelstudio comments <MEDIA_ID>
 python -m reelstudio reply-comment <COMMENT_ID> "Shukriya!" --approve
 ```
 Comment replies require an explicit approval flag. This public build does not run unattended comment/DM automation or send unsolicited messages. It does not persist comment text in a local history file. API availability and permissions vary by account and Meta API version.
+
+Optional generated scene artwork (requires an image-capable Gemini model ID in `GEMINI_IMAGE_MODEL`; this can consume paid quota):
+```bash
+python -m reelstudio generate-visuals examples/day44-ai.json --confirm-ai
+python -m reelstudio render examples/day44-ai.json
+```
+The generated backgrounds are stored in the draft's render folder and removed after a verified publish. The renderer adds animated Ken Burns movement, scene-to-scene crossfades, title cards and narration overlays. AI image generation is opt-in; rendering itself works locally without AI keys.
