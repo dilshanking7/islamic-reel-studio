@@ -4,9 +4,9 @@ A privacy-first, cinematic 9:16 Islamic educational reel production studio.
 
 ## What it does
 - Turns a structured script into a multi-scene vertical video with designed typography, motion, transitions, and optional narration/music.
-- Supports local visual assets per scene and optional AI visual-provider adapters.
+- Supports local visual assets per scene and optional Gemini-generated scene artwork.
 - Starts the sequence at **Day 44** and stores the counter in SQLite. A day is consumed only after a verified publish record.
-- Keeps a durable publication ledger and idempotency keys so cleaning rendered files does not reset the sequence.
+- Keeps a durable publication ledger with unique day/draft constraints, so cleaning rendered files does not reset the sequence.
 - Cleans only generated temporary/render folders after a successful publish. Source scripts, uploaded assets, and published records are never cleanup targets.
 - Optional Instagram Graph API publisher; publishing is disabled until explicitly configured and approved.
 - Local web dashboard and CLI.
@@ -35,8 +35,8 @@ Dashboard: http://127.0.0.1:8765
 ## Script format
 See `examples/day44.json`. Each scene has narration, title, visual description, optional local image path, duration and accent label. Keep religious claims sourced and have a human review scripts before publishing.
 
-## AI video providers
-The built-in renderer is deterministic and local: it creates animated visual scenes from gradients, typography, and supplied images. AI video generation is an optional adapter; it requires a provider API key and may cost money or be rate-limited. A language model does not itself render video. Never assume any provider is free. Add providers under `reelstudio/providers/`.
+## Visual generation and rendering
+The built-in renderer creates local animated scenes from gradients, typography and supplied images. An optional Gemini image-generation step can create a distinct illustrated background for each scene; these still images are then animated with Ken Burns movement and crossfades. This is not text-to-video generation. The configured image model may consume paid quota or be rate-limited. A language model does not itself render video.
 
 ## Instagram publishing
 Set `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`, and `PUBLIC_VIDEO_BASE_URL` in `.env`. The rendered MP4 must be hosted at a publicly accessible HTTPS URL that Meta can fetch. Then use:
