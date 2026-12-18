@@ -97,12 +97,27 @@ def render(script: dict) -> Path:
         run=subprocess.run(cmd,capture_output=True,text=True)
         if run.returncode: raise RuntimeError("FFmpeg scene render failed: "+run.stderr[-1200:])
         clips.append(clip)
-    concat=work/"concat.txt"
-    concat.write_text("".join(f"file '{p.as_posix()}'\n" for p in clips),encoding="utf-8")
     silent=work/"silent.mp4"
-    cmd=[FFMPEG,"-y","-f","concat","-safe","0","-i",str(concat),"-c","copy",str(silent)]
+    transition=0.45
+    cmd=[FFMPEG,"-y"]
+    for clip in clips: cmd += ["-i",str(clip)]
+    if len(clips)==1:
+        cmd += ["-map","0:v","-c:v","copy",str(silent)]
+    else:
+        filters=[]
+        for i in range(len(clips)):
+            filters.append(f"[{i}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},format=yuv420p[v{i}]")
+        current="v0"
+        elapsed=0.0
+        for i in range(1,len(clips)):
+            elapsed += float(script["scenes"][i-1]["duration"])
+            offset=max(0.0,elapsed-transition*i)
+            out=f"x{i}"
+            filters.append(f"[{current}][v{i}]xfade=transition=fade:duration={transition}:offset={offset:.3f}[{out}]")
+            current=out
+        cmd += ["-filter_complex",";".join(filters),"-map",f"[{current}]","-an","-c:v","libx264","-pix_fmt","yuv420p","-preset",PRESET,"-crf",str(CRF),str(silent)]
     run=subprocess.run(cmd,capture_output=True,text=True)
-    if run.returncode: raise RuntimeError("FFmpeg concat failed: "+run.stderr[-1000:])
+    if run.returncode: raise RuntimeError("FFmpeg scene transition failed: "+run.stderr[-1200:])
     output=final_dir/"reel.mp4"
     inputs=[FFMPEG,"-y","-i",str(silent)]
     voice=Path(script.get("voiceover","")).expanduser() if script.get("voiceover") else None
