@@ -1,0 +1,47 @@
+from __future__ import annotations
+import argparse, json, shutil, sys, uuid
+from pathlib import Path
+from .db import init_db, connect
+from .sequence import next_day, publication_history
+from .script import load_script, safe_id
+from .render import render
+from .publisher import InstagramPublisher
+from .cleanup import cleanup_after_success, cleanup_stale_tmp
+from .config import DRAFT_DIR
+
+def _register(script, path, output):
+    with connect() as c:
+        c.execute("INSERT OR REPLACE INTO drafts(id,day,topic,script_path,render_path,status) VALUES(?,?,?,?,?,'ready')",
+                  (script["id"],script["day"],script["topic"],str(path),str(output)))
+
+def main():
+    ap=argparse.ArgumentParser(prog="reelstudio")
+    sub=ap.add_subparsers(dest="cmd",required=True)
+    sub.add_parser("init"); sub.add_parser("next-day")
+    r=sub.add_parser("render"); r.add_argument("script")
+    p=sub.add_parser("publish"); p.add_argument("draft_id"); p.add_argument("--video-url",required=True); p.add_argument("--approve",action="store_true")
+    h=sub.add_parser("history"); h.add_argument("--limit",type=int,default=100)
+    sub.add_parser("cleanup")
+    args=ap.parse_args(); init_db()
+    if args.cmd=="init": print("Initialized. Next sequence: Day",next_day()); return 0
+    if args.cmd=="next-day": print(next_day()); return 0
+    if args.cmd=="history": print(json.dumps(publication_history(args.limit),ensure_ascii=False,indent=2)); return 0
+    if args.cmd=="cleanup": print("\n".join(cleanup_stale_tmp()) or "No stale temp files."); return 0
+    if args.cmd=="render":
+        script=load_script(args.script); output=render(script); _register(script,args.script,output)
+        print(json.dumps({"id":script["id"],"day":script["day"],"video":str(output)},ensure_ascii=False)); return 0
+    if args.cmd=="publish":
+        draft_id=safe_id(args.draft_id)
+        with connect() as c:
+            row=c.execute("SELECT * FROM drafts WHERE id=? AND status='ready'",(draft_id,)).fetchone()
+        if not row: raise SystemExit("Ready draft not found.")
+        script=json.loads(Path(row["script_path"]).read_text(encoding="utf-8"))
+        result=InstagramPublisher().publish_reel(script,args.video_url,args.approve)
+        with connect() as c: c.execute("UPDATE drafts SET status='published' WHERE id=?",(draft_id,))
+        removed=cleanup_after_success(draft_id)
+        print(json.dumps({"published":result,"cleaned":removed},ensure_ascii=False,indent=2)); return 0
+    return 1
+if __name__=="__main__":
+    try: raise SystemExit(main())
+    except Exception as exc:
+        print(f"ERROR: {exc}",file=sys.stderr); raise SystemExit(1)
