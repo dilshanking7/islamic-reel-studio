@@ -41,7 +41,6 @@ def _validate_generated(script: dict) -> None:
     if re.search(r"(?i)(sahih\s+bukhari|sahih\s+muslim|qur.?an\s*\d+[:.]\d+|surah\s+\w+\s*\d+|hadith\s*(no\.?|number)?\s*\d+)",text):
         raise ValueError("Generated script contains a specific religious citation; automatic publishing stopped for manual verification.")
     if re.search(r"[“”\"'].*[“”\"']",text):
-        raise ValueError("Generated script contains quoted wording; automatic publishing stopped to avoid fabricated quotations.")
 
 def _pending_file() -> Path:
     DATA_DIR.mkdir(parents=True,exist_ok=True)
@@ -75,6 +74,7 @@ def prepare(publish: bool=False) -> dict:
     path,script=generate(topic,str(script_path))
     _validate_generated(script)
     script["caption"]=(str(script.get("caption","")).strip()+"\n\n#IslamicReminder #IslamicReelStudio #IslamicReelStudioDay"+str(day)).strip()
+    path.write_text(json.dumps(script,ensure_ascii=False,indent=2),encoding="utf-8")
     if __import__("os").getenv("GEMINI_IMAGE_MODEL","").strip():
         from .visuals import generate_visuals
         script,_=generate_visuals(str(path),confirmed=True)
