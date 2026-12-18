@@ -10,14 +10,14 @@ def generate(topic: str="", output: str=""):
     prompt=f"""Create a respectful, accurate Hindi/Hinglish Islamic educational vertical-reel script.
 Topic requested: {topic or "Choose a useful beginner-friendly Islamic reminder"}.
 Return ONLY JSON with keys topic,title,caption,source_note,scenes.
-scenes must contain 4 to 6 objects with title, visual, narration, duration.
+scenes must contain 4 to 6 objects with title, visual, narration, duration. Each narration should be about 8 to 12 spoken words so the Hindi voiceover fits the scene.
 Narration must be natural spoken Hindi in Devanagari script, short and clear; use only a few common English words where natural.
 Visual descriptions must use landscapes, architecture, geometric patterns, books, light, objects or abstract visuals only.
 NEVER depict Prophets, Companions, revered religious figures, or imitate a real person's face/voice.
 Never quote or paraphrase a specific Qur'an verse or hadith. Never invent religious rulings, references, narrator names, dates or authenticity grades. Use broad ethical reminders only; do not claim 'Allah said' or 'the Prophet said'.
 Avoid precise religious claims entirely. Keep the message to broadly accepted values such as patience, gratitude, kindness and honesty.
 Do not present a fatwa or claim scholarly authority. Avoid sectarian attacks, sensationalism and fabricated miracles.
-Each scene duration 4 to 8 seconds. Use full-screen visual variety and meaningful visual direction.
+Each scene duration 6 to 9 seconds. Use full-screen visual variety and meaningful visual direction.
 """
     url=f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     r=requests.post(url,headers={"x-goog-api-key":key,"Content-Type":"application/json"},
