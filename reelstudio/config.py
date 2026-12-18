@@ -11,7 +11,8 @@ def path_env(name: str, default: str) -> Path:
     return p if p.is_absolute() else (ROOT / p).resolve()
 
 DATA_DIR = path_env("STUDIO_DATA_DIR", "data")
-DB_PATH = DATA_DIR / "studio.sqlite3"\nSTATE_PATH = ROOT / "state" / "sequence.json"
+DB_PATH = DATA_DIR / "studio.sqlite3"
+STATE_PATH = ROOT / "state" / "sequence.json"
 RENDER_DIR = ROOT / "renders"
 TMP_DIR = RENDER_DIR / "tmp"
 DRAFT_DIR = RENDER_DIR / "drafts"
