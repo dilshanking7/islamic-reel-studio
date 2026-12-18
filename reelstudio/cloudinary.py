@@ -18,7 +18,7 @@ def upload_video(path: str | Path, public_id: str) -> dict:
     cloud,key,secret=_credentials()
     file=Path(path)
     if not file.is_file() or file.stat().st_size<1024: raise ValueError("Rendered MP4 is missing or empty.")
-    params={"folder":"islamic-reel-studio","public_id":public_id,"timestamp":int(time.time())}
+    params={"folder":"islamic-reel-studio","public_id":public_id,"timestamp":int(time.time()),"overwrite":"true"}
     signature=_signature(params,secret)
     url=f"https://api.cloudinary.com/v1_1/{cloud}/video/upload"
     with file.open("rb") as stream:
