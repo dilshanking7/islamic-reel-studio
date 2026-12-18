@@ -69,21 +69,22 @@ def main():
     if args.cmd=="publish":
         if not args.approve: raise PermissionError("Pass --approve after reviewing the rendered reel.")
         draft_id=safe_id(args.draft_id)
-        publisher=InstagramPublisher()  # validate credentials before taking the publish lock
+        publisher=InstagramPublisher()
         if not args.video_url.startswith("https://"): raise ValueError("Meta requires a public HTTPS video URL.")
         with connect() as c:
             row=c.execute("SELECT * FROM drafts WHERE id=? AND status='ready'",(draft_id,)).fetchone()
             if not row: raise SystemExit("Ready draft not found.")
+            script=json.loads(Path(row["script_path"]).read_text(encoding="utf-8"))
+            if int(script.get("day",-1)) != next_day():
+                raise ValueError(f"Draft day is stale; current sequence is Day {next_day()}.")
             try:
                 cur=c.execute("UPDATE drafts SET status='publishing' WHERE id=? AND status='ready'",(draft_id,))
                 if cur.rowcount != 1: raise RuntimeError("Draft was already claimed for publishing.")
             except Exception as exc:
                 raise RuntimeError("Another draft may already be publishing for this day; check the local database.") from exc
-        script=json.loads(Path(row["script_path"]).read_text(encoding="utf-8"))
         try:
             result=publisher.publish_reel(script,args.video_url,args.approve)
         except Exception as exc:
-            # Do not reset the lock automatically: network failures can occur after Meta accepted the publish.
             raise RuntimeError(f"Publish outcome may need manual verification. Draft remains locked as 'publishing' to prevent duplicates: {exc}") from exc
         with connect() as c: c.execute("UPDATE drafts SET status='published' WHERE id=?",(draft_id,))
         removed=cleanup_after_success(draft_id)
