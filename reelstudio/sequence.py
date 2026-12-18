@@ -33,7 +33,7 @@ def reserve_publication(draft_id: str, day: int, video_url: str, cloudinary_publ
     current=int(state["next_day"])
     if current != int(day):
         raise ValueError(f"Sequence conflict: expected Day {current}, got Day {day}.")
-    state["pending"]={"draft_id":draft_id,"day":int(day),"video_url":video_url,
+    state["pending"]={"draft_id":draft_id,"day":int(day),
                       "reserved_at":datetime.now(timezone.utc).isoformat(),"cloudinary_public_id":cloudinary_public_id}
     save_state(state)
 
