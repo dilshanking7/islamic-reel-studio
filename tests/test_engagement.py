@@ -6,4 +6,4 @@ class EngagementTests(unittest.TestCase):
         with self.assertRaises(PermissionError): reply_to_comment("comment-id","Thanks")
     def test_reply_validates_length(self):
         from reelstudio.engagement import reply_to_comment
-        with self.assertRaises(ValueError): reply_to_comment("comment-id"," ")
+        with self.assertRaises(ValueError): reply_to_comment("comment-id"," ",approved=True)
