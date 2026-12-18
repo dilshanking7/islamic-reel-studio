@@ -8,7 +8,7 @@ from .ai_script import generate
 from .render import render
 from .cleanup import cleanup_after_success, cleanup_stale_tmp
 from .publisher import InstagramPublisher
-from .cloudinary import upload_video
+from .cloudinary import upload_video, delete_video
 from .audio import create_hindi_voiceover
 
 TOPICS=[
@@ -54,6 +54,8 @@ def recover_pending() -> bool:
     remote=publisher.find_published_day(int(pending["day"]))
     if not remote: return False
     record_publication(pending["draft_id"],int(pending["day"]),"instagram",remote["id"],remote.get("permalink",""))
+    try: delete_video(pending.get("cloudinary_public_id",""))
+    except Exception as exc: print(f"WARNING: hosted video cleanup failed: {exc}")
     _pending_file().unlink(missing_ok=True)
     cleanup_after_success(str(pending["draft_id"]))
     return True
@@ -85,10 +87,10 @@ def prepare(publish: bool=False) -> dict:
                   (script["id"],day,topic,str(path.resolve()),str(output.resolve())))
     result={"day":day,"draft_id":script["id"],"video":str(output),"topic":topic,"published":False}
     if not publish: return result
-    video_url=upload_video(output,f"day-{day}")
-    reserve_publication(script["id"],day,video_url)
-    _pending_file().write_text(json.dumps({"script":script,"video_url":video_url},ensure_ascii=False,indent=2),encoding="utf-8")
-    result.update({"reserved":True,"video_url":video_url})
+    uploaded=upload_video(output,f"day-{day}")
+    reserve_publication(script["id"],day,uploaded["url"],uploaded["public_id"])
+    _pending_file().write_text(json.dumps({"script":script,"video_url":uploaded["url"],"cloudinary_public_id":uploaded["public_id"]},ensure_ascii=False,indent=2),encoding="utf-8")
+    result.update({"reserved":True})
     return result
 
 def publish_pending() -> dict:
@@ -104,6 +106,8 @@ def publish_pending() -> dict:
     if script.get("id")!=pending.get("draft_id") or int(script.get("day",-1))!=int(pending.get("day",-2)):
         raise RuntimeError("Pending script does not match the reserved sequence; refusing to publish.")
     remote=InstagramPublisher().publish_reel(script,video_url,approved=True)
+    try: delete_video(payload.get("cloudinary_public_id") or pending.get("cloudinary_public_id",""))
+    except Exception as exc: print(f"WARNING: hosted video cleanup failed: {exc}")
     cleanup_after_success(script["id"])
     cleanup_stale_tmp(0)
     Path(script.get("voiceover","")).unlink(missing_ok=True)
@@ -112,5 +116,9 @@ def publish_pending() -> dict:
     return {"published":True,"day":script["day"],"permalink":remote.get("permalink"),"next_day":load_state()["next_day"]}
 
 def unlock_pending(draft_id: str, confirmed: bool=False) -> None:
+    state=load_state(); pending=state.get("pending") or {}
+    if pending.get("draft_id") != draft_id: raise ValueError("Pending draft ID does not match.")
     clear_pending_after_verified_failure(draft_id,confirmed)
+    try: delete_video(pending.get("cloudinary_public_id",""))
+    except Exception as exc: print(f"WARNING: hosted video cleanup failed: {exc}")
     _pending_file().unlink(missing_ok=True)
