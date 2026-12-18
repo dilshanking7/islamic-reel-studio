@@ -21,9 +21,9 @@ def main():
     r=sub.add_parser("render"); r.add_argument("script")
     p=sub.add_parser("publish"); p.add_argument("draft_id"); p.add_argument("--video-url",required=True); p.add_argument("--approve",action="store_true")
     h=sub.add_parser("history"); h.add_argument("--limit",type=int,default=100)
-    sub.add_parser("cleanup")
+    sub.add_parser("cleanup")\n    sv=sub.add_parser("serve"); sv.add_argument("--host",default="127.0.0.1"); sv.add_argument("--port",type=int,default=8765)
     args=ap.parse_args(); init_db()
-    if args.cmd=="init": print("Initialized. Next sequence: Day",next_day()); return 0
+    if args.cmd=="init": print("Initialized. Next sequence: Day",next_day()); return 0\n    if args.cmd=="serve":\n        from .web import serve\n        serve(args.host,args.port); return 0
     if args.cmd=="next-day": print(next_day()); return 0
     if args.cmd=="history": print(json.dumps(publication_history(args.limit),ensure_ascii=False,indent=2)); return 0
     if args.cmd=="cleanup": print("\n".join(cleanup_stale_tmp()) or "No stale temp files."); return 0
