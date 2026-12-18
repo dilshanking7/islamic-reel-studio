@@ -11,11 +11,11 @@ def generate(topic: str="", output: str=""):
 Topic requested: {topic or "Choose a useful beginner-friendly Islamic reminder"}.
 Return ONLY JSON with keys topic,title,caption,source_note,scenes.
 scenes must contain 4 to 6 objects with title, visual, narration, duration.
-Narration should be natural spoken Hindi/Hinglish, short and clear.
+Narration must be natural spoken Hindi in Devanagari script, short and clear; use only a few common English words where natural.
 Visual descriptions must use landscapes, architecture, geometric patterns, books, light, objects or abstract visuals only.
 NEVER depict Prophets, Companions, revered religious figures, or imitate a real person's face/voice.
-Never invent Qur'an verses, hadith wording, book references, narrator names, dates or authenticity grades.
-If a precise religious claim cannot be confidently sourced, keep it general and mark it in source_note as requiring scholar verification.
+Never quote or paraphrase a specific Qur'an verse or hadith. Never invent religious rulings, references, narrator names, dates or authenticity grades. Use broad ethical reminders only; do not claim 'Allah said' or 'the Prophet said'.
+Avoid precise religious claims entirely. Keep the message to broadly accepted values such as patience, gratitude, kindness and honesty.
 Do not present a fatwa or claim scholarly authority. Avoid sectarian attacks, sensationalism and fabricated miracles.
 Each scene duration 4 to 8 seconds. Use full-screen visual variety and meaningful visual direction.
 """
