@@ -40,5 +40,12 @@ class SequenceTests(unittest.TestCase):
 
     def test_pending_reservation_blocks_new_generation(self):
         self.sequence.reserve_publication("d44",44,"https://example.invalid/video.mp4","folder/d44")
+        self.assertNotIn("video_url",self.sequence.load_state()["pending"])
         with self.assertRaises(RuntimeError):
             self.sequence.next_day()
+
+    def test_verified_publish_clears_reservation_and_advances(self):
+        self.sequence.reserve_publication("d44",44,"https://example.invalid/video.mp4","folder/d44")
+        self.sequence.record_publication("d44",44,"instagram","media-44","https://instagram.example/reel/44")
+        self.assertEqual(self.sequence.next_day(),45)
+        self.assertIsNone(self.sequence.load_state()["pending"])
