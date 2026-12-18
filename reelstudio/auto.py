@@ -40,7 +40,6 @@ def _validate_generated(script: dict) -> None:
     if len(script.get("scenes",[]))<4: raise ValueError("Generated reel must have at least four scenes.")
     if re.search(r"(?i)(sahih\s+bukhari|sahih\s+muslim|qur.?an\s*\d+[:.]\d+|surah\s+\w+\s*\d+|hadith\s*(no\.?|number)?\s*\d+)",text):
         raise ValueError("Generated script contains a specific religious citation; automatic publishing stopped for manual verification.")
-    if re.search(r"[“”\"'].*[“”\"']",text):
 
 def _pending_file() -> Path:
     DATA_DIR.mkdir(parents=True,exist_ok=True)
