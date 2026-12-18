@@ -39,6 +39,10 @@ def main():
         print(json.dumps(publication_history(max(1,min(args.limit,500))),ensure_ascii=False,indent=2)); return 0
     if args.cmd=="cleanup":
         print("\\n".join(cleanup_stale_tmp()) or "No stale temp files."); return 0
+    if args.cmd=="generate-script":
+        from .ai_script import generate
+        path,data=generate(args.topic,args.output)
+        print(json.dumps({"script":str(path),"day":data["day"],"topic":data["topic"]},ensure_ascii=False)); return 0
     if args.cmd=="analytics":
         from .analytics import collect
         print(json.dumps(collect(args.limit),ensure_ascii=False,indent=2)); return 0
