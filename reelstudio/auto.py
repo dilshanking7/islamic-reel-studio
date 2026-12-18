@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, re
+import json, re, os
 from pathlib import Path
 from .config import DATA_DIR, DRAFT_DIR
 from .db import init_db, connect
@@ -77,9 +77,18 @@ def prepare(publish: bool=False) -> dict:
         scene["duration"]=max(float(scene.get("duration",6)),min(10.0,spoken_words/2.2+1.0))
     script["caption"]=(str(script.get("caption","")).strip()+"\n\n#IslamicReminder #IslamicReelStudio #IslamicReelStudioDay"+str(day)).strip()
     path.write_text(json.dumps(script,ensure_ascii=False,indent=2),encoding="utf-8")
-    if __import__("os").getenv("GEMINI_IMAGE_MODEL","").strip():
-        from .visuals import generate_visuals
-        script,_=generate_visuals(str(path),confirmed=True)
+    if os.getenv("GEMINI_IMAGE_MODEL","").strip() and os.getenv("GEMINI_API_KEY","").strip():
+        try:
+            from .visuals import generate_visuals
+            script,_=generate_visuals(str(path),confirmed=True)
+        except Exception as exc:
+            print(f"WARNING: AI scene art unavailable; using local cinematic backgrounds: {exc}")
+    elif os.getenv("PEXELS_API_KEY","").strip():
+        try:
+            from .visuals import fetch_pexels_visuals
+            script,_=fetch_pexels_visuals(str(path))
+        except Exception as exc:
+            print(f"WARNING: Pexels visuals unavailable; using local cinematic backgrounds: {exc}")
     voice_path=DRAFT_DIR/script["id"]/"voiceover.mp3"
     script["voiceover"]=str(create_hindi_voiceover(script,voice_path))
     path.write_text(json.dumps(script,ensure_ascii=False,indent=2),encoding="utf-8")
