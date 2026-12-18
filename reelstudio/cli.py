@@ -75,8 +75,9 @@ def main():
             row=c.execute("SELECT * FROM drafts WHERE id=? AND status='ready'",(draft_id,)).fetchone()
             if not row: raise SystemExit("Ready draft not found.")
             script=json.loads(Path(row["script_path"]).read_text(encoding="utf-8"))
-            if int(script.get("day",-1)) != next_day():
-                raise ValueError(f"Draft day is stale; current sequence is Day {next_day()}.")
+            current_day=int(c.execute("SELECT value FROM settings WHERE key='next_day'").fetchone()["value"])
+            if int(script.get("day",-1)) != current_day:
+                raise ValueError(f"Draft day is stale; current sequence is Day {current_day}.")
             try:
                 cur=c.execute("UPDATE drafts SET status='publishing' WHERE id=? AND status='ready'",(draft_id,))
                 if cur.rowcount != 1: raise RuntimeError("Draft was already claimed for publishing.")
