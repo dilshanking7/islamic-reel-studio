@@ -28,6 +28,7 @@ def main():
     an=sub.add_parser("analytics"); an.add_argument("--limit",type=int,default=30)
     co=sub.add_parser("comments"); co.add_argument("media_id"); co.add_argument("--limit",type=int,default=30)
     rp=sub.add_parser("reply-comment"); rp.add_argument("comment_id"); rp.add_argument("message"); rp.add_argument("--approve",action="store_true")
+    un=sub.add_parser("unlock-draft"); un.add_argument("draft_id"); un.add_argument("--confirm-not-published",action="store_true")
     args=ap.parse_args(); init_db()
     if args.cmd=="init":
         print("Initialized. Next sequence: Day",next_day()); return 0
@@ -54,6 +55,11 @@ def main():
     if args.cmd=="comments":
         from .engagement import recent_comments
         print(json.dumps(recent_comments(args.media_id,args.limit),ensure_ascii=False,indent=2)); return 0
+    if args.cmd=="unlock-draft":
+        if not args.confirm_not_published: raise PermissionError("Only unlock after confirming Meta did not publish this draft.")
+        with connect() as c: cur=c.execute("UPDATE drafts SET status=? WHERE id=? AND status=?",("ready",safe_id(args.draft_id),"publishing"))
+        if cur.rowcount != 1: raise ValueError("No locked publishing draft found.")
+        print("Draft unlocked for retry."); return 0
     if args.cmd=="reply-comment":
         from .engagement import reply_to_comment
         print(json.dumps(reply_to_comment(args.comment_id,args.message,args.approve),ensure_ascii=False,indent=2)); return 0
