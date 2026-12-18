@@ -24,6 +24,7 @@ def main():
     sub.add_parser("cleanup")
     sv=sub.add_parser("serve"); sv.add_argument("--host",default="127.0.0.1"); sv.add_argument("--port",type=int,default=8765)
     gs=sub.add_parser("generate-script"); gs.add_argument("--topic",default=""); gs.add_argument("--output",default="")
+    gv=sub.add_parser("generate-visuals"); gv.add_argument("script"); gv.add_argument("--confirm-ai",action="store_true")
     an=sub.add_parser("analytics"); an.add_argument("--limit",type=int,default=30)
     co=sub.add_parser("comments"); co.add_argument("media_id"); co.add_argument("--limit",type=int,default=30)
     rp=sub.add_parser("reply-comment"); rp.add_argument("comment_id"); rp.add_argument("message"); rp.add_argument("--approve",action="store_true")
@@ -43,6 +44,10 @@ def main():
         from .ai_script import generate
         path,data=generate(args.topic,args.output)
         print(json.dumps({"script":str(path),"day":data["day"],"topic":data["topic"]},ensure_ascii=False)); return 0
+    if args.cmd=="generate-visuals":
+        from .visuals import generate_visuals
+        script,images=generate_visuals(args.script,args.confirm_ai)
+        print(json.dumps({"day":script["day"],"images":images},ensure_ascii=False)); return 0
     if args.cmd=="analytics":
         from .analytics import collect
         print(json.dumps(collect(args.limit),ensure_ascii=False,indent=2)); return 0
