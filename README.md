@@ -67,3 +67,17 @@ python -m unittest discover -s tests -v
 - More transitions, motion presets, audio ducking and subtitle themes.
 - Authenticated remote dashboard and managed persistent storage.
 - Meta insights and comment moderation through explicitly enabled permissions.
+
+## AI scripts, analytics and comments
+Optional AI script generation (requires your own Gemini API key; check your provider's pricing and quota):
+```bash
+python -m reelstudio generate-script --topic "Sabr aur umeed" --output examples/day44-ai.json
+python -m reelstudio render examples/day44-ai.json
+```
+Read-only Instagram insights and comment review require the Meta permissions available to your professional account:
+```bash
+python -m reelstudio analytics --limit 30
+python -m reelstudio comments <MEDIA_ID>
+python -m reelstudio reply-comment <COMMENT_ID> "Shukriya!" --approve
+```
+Comment replies require an explicit approval flag. This public build does not run unattended comment/DM automation or send unsolicited messages. It does not persist comment text in a local history file. API availability and permissions vary by account and Meta API version.
